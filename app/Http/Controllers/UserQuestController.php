@@ -49,18 +49,42 @@ class UserQuestController extends Controller
         $user = Auth::user();
         $today = Carbon::today()->toDateString();
 
+        // Find the quest for this user
         $quest = $user->quests()
-                      ->wherePivot('quest_id', $questId)
-                      ->wherePivot('completed_at', null)
-                      ->first();
+                    ->wherePivot('quest_id', $questId)
+                    ->wherePivot('completed_at', null)
+                    ->first();
 
-        if (!$quest) return back()->with('error', 'Quest not found or already completed.');
+        if (!$quest) {
+            return back()->with('error', 'Quest not found or already completed.');
+        }
+
+        // Award bond points in user_quest pivot
+        $bondpoints = $quest->bondpoints_reward;
 
         $user->quests()->updateExistingPivot($questId, [
             'completed_at' => $today,
-            'bondpoints_earned' => $quest->bondpoints_reward
+            'bondpoints_earned' => $bondpoints,
         ]);
 
-        return back()->with('success', 'Quest marked as completed!');
+        // Also update bondpoints in user_persona
+        $personaSelection = $user->personaSelections()
+                                ->whereDate('created_at', $today)
+                                ->first();
+
+        if ($personaSelection) {
+            // Update bondpoints on the user_persona record
+            $userPersona = $user->personas()
+                                ->where('persona_id', $personaSelection->persona_id)
+                                ->first();
+
+            if ($userPersona) {
+                $userPersona->pivot->bond_points += $bondpoints;
+                $userPersona->pivot->save();
+            }
+        }
+
+        return back()->with('success', 'Quest marked as completed! Bond points awarded.');
     }
+
 }
