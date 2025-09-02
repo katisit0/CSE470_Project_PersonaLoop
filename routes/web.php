@@ -27,28 +27,25 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 Route::middleware('auth')->group(function () {
 
+    // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Profile
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.edit');
     Route::post('/profile/update-info', [ProfileController::class, 'updateInfo'])->name('profile.updateInfo');
     Route::delete('/profile/delete', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-
-
-    Route::post('/select-persona', [PersonaSelectionController::class, 'store'])->name('persona.select.store');
-    //Route::post('/persona/select/{id}', [PersonaSelectionController::class, 'store'])->name('persona.select');
-
+    // Persona Selection
     Route::get('/select-persona', [PersonaSelectionController::class, 'index'])->name('persona.select');
-    Route::post('/select-persona', [PersonaSelectionController::class, 'store'])->name('persona.select');
+    Route::post('/select-persona', [PersonaSelectionController::class, 'store'])->name('persona.select.store');
 
+    // Journal
     Route::get('/journal', [JournalController::class, 'create'])->name('journal.create');
     Route::post('/journal', [JournalController::class, 'store'])->name('journal.store');
 
-    
-    Route::post('/quests/{quest}/complete', [UserQuestController::class, 'complete'])
-        ->name('quests.complete')
-        ->middleware('auth');
-
+    // Quests
+    Route::post('/quests/{quest}/complete', [UserQuestController::class, 'complete'])->name('quests.complete');
 });
+
 
 require __DIR__.'/auth.php';

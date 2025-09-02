@@ -36,17 +36,18 @@ class DashboardController extends Controller
             if ($insight) session()->put('daily_insight_id_'.$today, $insight->id);
         }
 
-        // --- Assign daily quests only if user has none for today ---
+        // --- Assign daily quests if user has none today ---
         $existingQuests = $user->quests()
                                ->wherePivot('completed_at', null)
                                ->orWherePivot('completed_at', $today)
                                ->count();
 
-        if ($existingQuests === 0 && $persona) {
+        if ($existingQuests < 2 && $persona) {
+            // Static method call since UserQuestController::assignDailyQuests is static
             UserQuestController::assignDailyQuests($user);
         }
 
-        // --- Fetch daily quests ---
+        // --- Fetch daily quests for display ---
         $dailyQuests = $user->quests()
                             ->wherePivot('completed_at', null)
                             ->orWherePivot('completed_at', $today)
