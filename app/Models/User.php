@@ -106,4 +106,10 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function quests()
+    {
+        return $this->belongsToMany(Quest::class, 'user_quest')
+                    ->withPivot('completed_at', 'bondpoints_earned');
+    }
+
 }

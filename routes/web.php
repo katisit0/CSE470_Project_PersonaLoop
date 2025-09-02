@@ -5,7 +5,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PersonaSelectionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JournalController;
-
+use App\Http\Controllers\Admin\InsightController;
+use App\Http\Controllers\Admin\QuestController;
+use App\Http\Controllers\UserQuestController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -19,7 +21,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     
     Route::resource('insights', App\Http\Controllers\Admin\InsightController::class);
-    Route::resource('quests', App\Http\Controllers\Admin\QuestController::class);
+     Route::resource('quests', QuestController::class);
 });
 
 
@@ -42,7 +44,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/journal', [JournalController::class, 'create'])->name('journal.create');
     Route::post('/journal', [JournalController::class, 'store'])->name('journal.store');
 
-
+    
+    Route::post('/quests/{quest}/complete', [UserQuestController::class, 'complete'])
+        ->name('quests.complete')
+        ->middleware('auth');
 
 });
 

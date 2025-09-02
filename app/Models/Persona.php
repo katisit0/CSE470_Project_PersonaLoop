@@ -21,4 +21,9 @@ class Persona extends Model
     {
         return $this->hasMany(PersonaSelection::class);
     }
+
+    public function quests()
+    {
+        return $this->hasMany(Quest::class);
+    }
 }

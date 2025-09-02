@@ -14,8 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         //check on every request if the user has selected a persona today
         $middleware->alias(['check.persona' => \App\Http\Middleware\EnsurePersonaSelected::class]);
-        $middleware->alias([
-        'admin' => \App\Http\Middleware\AdminMiddleware::class]);
+        $middleware->alias(['admin' => \App\Http\Middleware\AdminMiddleware::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
