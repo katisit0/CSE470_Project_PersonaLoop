@@ -24,6 +24,7 @@ class User extends Authenticatable
         'xp',
         'is_profile_public',
         'streak_days',
+        'role',
     ];
 
     /**
@@ -100,5 +101,9 @@ class User extends Authenticatable
                     ->withPivot('unlocked_at');
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 
 }

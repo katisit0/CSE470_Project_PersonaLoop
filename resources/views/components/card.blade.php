@@ -8,8 +8,8 @@
     @endif
 
     <div class="card-body text-center mt-4">
-        <h2 class="card-title text-2xl font-semibold mb-2">{{ $title }}</h2>
-        <p class="mb-4">{{ $description }}</p>
+        <h2 class="card-title text-xl font-semibold mb-2">{{ $title }}</h2>
+        <p class="mb-4 font-serif italic">{{ $description }}</p>
 
         <div class="card-actions justify-center">
             {{ $slot }}

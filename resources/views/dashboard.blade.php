@@ -40,6 +40,19 @@
         </div>
     </div>
 
+    @if($insight)
+        <div class="flex justify-center mt-10">
+            <div class="w-96">
+                <x-card 
+                    title="Insight of the Day"
+                    :description="$insight->message"
+                >
+                </x-card>
+
+
+            </div>
+        </div>
+    @endif
 
 
 </div>

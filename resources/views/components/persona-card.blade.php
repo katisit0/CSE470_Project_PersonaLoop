@@ -10,7 +10,8 @@
             alt="{{ $name }} image"
         />
         <h5 class="text-xl font-semibold mb-2 text-white">{{ $name }}</h5>
-        <span class="text-xl font-semibold mb-2 text-white">{{ $description }}</span>
+        <span class="mb-4 font-serif text-white italic">{{ $description }}</span>
+
 
         @if (!is_null($xp))
             <span class="text-sm text-gray-500 dark:text-gray-400">XP: {{ $xp }}</span>

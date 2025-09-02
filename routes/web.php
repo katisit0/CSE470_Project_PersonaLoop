@@ -12,7 +12,15 @@ Route::get('/', function () {
 });
 
 
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', function () {
+        return view('admin.dashboard');
+    })->name('dashboard');
 
+    
+    Route::resource('insights', App\Http\Controllers\Admin\InsightController::class);
+    Route::resource('quests', App\Http\Controllers\Admin\QuestController::class);
+});
 
 
 Route::middleware('auth')->group(function () {
