@@ -19,7 +19,7 @@ class UserQuestController extends Controller
             ->count();
 
         if ($assignedTodayCount >= 2) {
-            return; // Already assigned today
+            return;
         }
 
         $selectedPersona = $user->selectedPersona();
@@ -32,7 +32,7 @@ class UserQuestController extends Controller
                     ->where('completed_at', $today);
             })
             ->inRandomOrder()
-            ->limit(2 - $assignedTodayCount) // fill only remaining slots
+            ->limit(2 - $assignedTodayCount)
             ->get();
 
         foreach ($availableQuests as $quest) {
@@ -74,14 +74,18 @@ class UserQuestController extends Controller
 
         if ($personaSelection) {
             // Update bondpoints on the user_persona record
-            $userPersona = $user->personas()
-                                ->where('persona_id', $personaSelection->persona_id)
-                                ->first();
+            $selectedPersona = $user->selectedPersona();
+            $userPersona = \App\Models\UserPersona::where('user_id', $user->id)
+                                      ->where('persona_id', $selectedPersona->id)
+                                      ->first();
 
             if ($userPersona) {
-                $userPersona->pivot->bond_points += $bondpoints;
-                $userPersona->pivot->save();
+                $userPersona->bond_points += $bondpoints;
+                $userPersona->save();
+
+                app('App\Http\Controllers\PersonaLevelController')->checkAndLevelUp($user->id, $selectedPersona->id);
             }
+
         }
 
         return back()->with('success', 'Quest marked as completed! Bond points awarded.');

@@ -58,6 +58,7 @@ class PersonaSelectionController extends Controller
         
         $dailyBondPoints = 10;
         $userPersona->increment('bond_points', $dailyBondPoints);
+        app('App\Http\Controllers\PersonaLevelController')->checkAndLevelUp($user->id, $request->persona_id);
 
         // -----------------------------
         // STREAK CALCULATION LOGIC

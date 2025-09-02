@@ -56,8 +56,8 @@
                 @foreach($user->personas as $persona)
                     <div class="border rounded p-3">
                         <h3 class="font-bold">{{ $persona->name }}</h3>
-                        <!-- ✅ Only show persona level -->
-                        <p>Level: {{ $persona->level ?? 1 }}</p>
+                        <p>Level: {{ $persona->pivot->level ?? 1 }}</p>
+
                     </div>
                 @endforeach
             </div>
@@ -88,12 +88,6 @@
     </div>
 
     
-
-    {{-- Quests Placeholder --}}
-    <div class="bg-white shadow sm:rounded-lg p-6">
-        <h2 class="text-xl font-bold mb-4">Quests</h2>
-        <p>Feature coming soon...</p>
-    </div>
 
     {{-- Journals --}}
     <div class="bg-white shadow sm:rounded-lg p-6">
