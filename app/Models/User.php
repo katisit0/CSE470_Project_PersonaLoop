@@ -56,7 +56,7 @@ class User extends Authenticatable
     public function personas()
     {
         return $this->belongsToMany(Persona::class, 'user_persona')
-                    ->withPivot('xp', 'level', 'date', 'is_unlocked', 'last_selected_at')
+                    ->withPivot('xp', 'level', 'date', 'is_unlocked', 'last_selected_at', 'bond_points')
                     ->withTimestamps();
     }
 

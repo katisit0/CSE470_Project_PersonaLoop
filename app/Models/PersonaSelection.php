@@ -11,6 +11,7 @@ class PersonaSelection extends Model
         'persona_id',
         'selected_at',
         'xp_earned',
+        'bondpoints_earned',
     ];
 
     public function user()

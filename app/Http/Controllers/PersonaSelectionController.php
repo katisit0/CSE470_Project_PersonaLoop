@@ -55,13 +55,17 @@ class PersonaSelectionController extends Controller
             ]
         );
 
+        
+        $dailyBondPoints = 10;
+        $userPersona->increment('bond_points', $dailyBondPoints);
+
         // -----------------------------
         // STREAK CALCULATION LOGIC
         // -----------------------------
         $selections = $user->personaSelections()
-                           ->orderBy('selected_at', 'desc')
-                           ->pluck('selected_at')
-                           ->toArray();
+                        ->orderBy('selected_at', 'desc')
+                        ->pluck('selected_at')
+                        ->toArray();
 
         $streak = 1;
         $lastDate = Carbon::parse($today)->startOfDay();
@@ -77,12 +81,9 @@ class PersonaSelectionController extends Controller
                 break;
             }
         }
-
-        // Save streak in user table
+        
         $user->streak_days = $streak;
         $user->save();
-
-        
 
         // -----------------------------
         // BONUS STREAK XP LOGIC
@@ -91,12 +92,15 @@ class PersonaSelectionController extends Controller
         $bonusXp = $baseXp + ($streak - 1) * 2; // +2 XP per consecutive day
         $user->increment('xp', $bonusXp);
 
-        
+        // -----------------------------
+        // Save PersonaSelection record
+        // -----------------------------
         PersonaSelection::create([
             'user_id' => $user->id,
             'persona_id' => $request->persona_id,
             'selected_at' => $today,
             'xp_earned' => $bonusXp,
+            'bondpoints_earned' => $dailyBondPoints,
         ]);
 
         return response()->json([
@@ -106,4 +110,5 @@ class PersonaSelectionController extends Controller
             'today_persona' => $user->selectedPersona(),
         ]);
     }
+
 }

@@ -12,7 +12,7 @@ class Persona extends Model
     public function users()
     {
         return $this->belongsToMany(User::class, 'user_persona')
-            ->withPivot('xp', 'level', 'is_unlocked', 'last_selected_at')
+            ->withPivot('xp', 'level', 'is_unlocked', 'last_selected_at', 'bond_points')
             ->withTimestamps();
     }
 
