@@ -4,7 +4,7 @@
 <div class="min-h-screen text-white py-12 px-6">
 
     <div class="flex justify-center mb-8">
-        <div class="relative bg-[#FF0000] p-6 rounded-2xl shadow-lg border border-teal-300">
+        <div class="relative bg-[#002a46] p-6 rounded-2xl shadow-lg border border-teal-300">
             <h1 class="text-4xl font-extrabold text-white text-center tracking-wide drop-shadow-md">
                 Choose Your Persona!
             </h1>

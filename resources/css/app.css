@@ -12,7 +12,7 @@ body {
   height: 100%;
   margin: 0;
   overflow-x: hidden;
-  background: #470000;
+  background: #0d1117;
   perspective: 600px;
   perspective-origin: center center;
 }
@@ -28,7 +28,8 @@ body {
 
 .box,
 .box2 {
-  background: linear-gradient(to right, white 70%, #b9b0b0);
+  background: linear-gradient(to right, #00bcd4  70%, #f5f7fa);
+  box-shadow: 0 0 40px rgba(0, 188, 212, 0.3);
   width: 100vw;
   height: 300px;
   transform-style: preserve-3d;
@@ -40,7 +41,7 @@ body {
 }
 
 .box2 {
-  background: linear-gradient(to left, white 70%, #b9b0b0);
+  background: linear-gradient(to left, #4dd0e1 70%, #f5f7fa);
   transform: translateX(50%) rotateY(-65deg);
   transform-origin: left center;
 }

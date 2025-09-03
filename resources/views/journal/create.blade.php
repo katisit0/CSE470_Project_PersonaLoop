@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto mt-10 text-white px-4">
-    <h1 class="text-3xl font-bold mb-6">Write Your Journal for Today</h1>
+    <h1 class="text-2xl font-bold mb-6 text-[#f5f7fa]">Write Your Journal for Today</h1>
 
     @if(session('success'))
         <div class="mb-4 p-4 bg-green-700 rounded shadow">
@@ -45,7 +45,7 @@
     @else
         <div class="space-y-8">
             @foreach ($pastJournals as $journal)
-                <div class="bg-[#004747] p-6 rounded-lg shadow">
+                <div class="bg-[#002a46] p-6 rounded-lg shadow">
                     <div class="text-sm text-gray-400 mb-2">
                         {{ $journal->created_at->format('F j, Y') }}
                     </div>

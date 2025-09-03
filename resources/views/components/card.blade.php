@@ -1,6 +1,6 @@
 @props(['title' => 'Card Title', 'description' => 'Card description goes here.', 'image' => null])
 
-<div {{ $attributes->merge(['class' => 'rounded-lg shadow-xl p-6 bg-[#470000] border-2 border-[#470000] ring-2 ring-offset-2 ring-offset-[#470000] ring-[#470000] text-white transition duration-300 hover:bg-[#FF0000] hover:-translate-y-1 transform']) }}>
+<div {{ $attributes->merge(['class' => 'rounded-lg shadow-xl p-6 bg-[#002a46] border-2 border-[#00bcd4] ring-2 ring-offset-2 ring-offset-[#002a46] ring-[#002a46] text-white transition duration-300 hover:bg-[#00bcd4] hover:-translate-y-1 transform']) }}>
     @if($image)
         <figure class="px-6 pt-6">
             <img src="{{ $image }}" alt="{{ $title }}" class="rounded-xl shadow-lg mx-auto" />

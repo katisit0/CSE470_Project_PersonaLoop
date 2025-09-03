@@ -41,6 +41,7 @@
             <main>
                 @yield('content')
             </main>
+            
         </div>
     </div>
 

@@ -28,7 +28,7 @@
                 description="View or write your past journal entries."
                 image="{{ asset('images/journal.png') }}"
             >
-                <a href="{{ route('journal.create') }}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white bg-[#004747] rounded-lg">
+                <a href="{{ route('journal.create') }}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white bg-[#002a46] rounded-lg hover:bg-[#002a46] transition">
                     Go to Journal
                 </a>
             </x-card>
@@ -52,10 +52,7 @@
     @if($dailyQuests && $dailyQuests->count() > 0)
         <div class="flex flex-col items-center mt-10 space-y-4">
             @foreach($dailyQuests as $quest)
-                <div class="w-96 mb-4 p-4 border rounded bg-gray-100">
-                    <h2 class="font-semibold">{{ $quest->title }}</h2>
-                    <p class="mb-2">{{ $quest->description }}</p>
-
+                <x-card :title="$quest->title" :description="$quest->description" class="w-96 break-words">
                     @if(!$quest->pivot->completed_at)
                         <form method="POST" action="{{ route('quests.complete', $quest->id) }}">
                             @csrf
@@ -66,10 +63,12 @@
                     @else
                         <span class="text-green-600 font-medium">✔ Completed</span>
                     @endif
-                </div>
+                </x-card>
             @endforeach
         </div>
     @endif
+
+
 
 
 
