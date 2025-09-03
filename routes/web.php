@@ -9,6 +9,9 @@ use App\Http\Controllers\Admin\InsightController;
 use App\Http\Controllers\Admin\QuestController;
 use App\Http\Controllers\UserQuestController;
 use App\Http\Controllers\Admin\AdminAchievementController;
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\PersonaController;
+use App\Http\Controllers\Admin\UserController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -16,16 +19,15 @@ Route::get('/', function () {
 
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
-
-    
+    Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     Route::resource('insights', App\Http\Controllers\Admin\InsightController::class);
     Route::resource('quests', QuestController::class);
-
-    
     Route::resource('achievements', AdminAchievementController::class);
+    Route::resource('personas', App\Http\Controllers\Admin\PersonaController::class);
+    
+    Route::resource('users', App\Http\Controllers\Admin\UserController::class);
+    Route::patch('users/{user}/make-admin', [App\Http\Controllers\Admin\UserController::class, 'makeAdmin'])->name('users.makeAdmin');
+
 
 
 });
