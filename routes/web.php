@@ -8,6 +8,7 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\Admin\InsightController;
 use App\Http\Controllers\Admin\QuestController;
 use App\Http\Controllers\UserQuestController;
+use App\Http\Controllers\Admin\AdminAchievementController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -21,7 +22,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     
     Route::resource('insights', App\Http\Controllers\Admin\InsightController::class);
-     Route::resource('quests', QuestController::class);
+    Route::resource('quests', QuestController::class);
+
+    
+    Route::resource('achievements', AdminAchievementController::class);
+
+
 });
 
 

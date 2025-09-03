@@ -55,10 +55,16 @@ class PersonaSelectionController extends Controller
             ]
         );
 
-        
+        // Increment bond points
         $dailyBondPoints = 10;
         $userPersona->increment('bond_points', $dailyBondPoints);
+        app('App\Http\Controllers\AchievementController')->checkAchievements($user, 'bondpoints');
+
+        // -----------------------------
+        // Level up persona and check achievements
+        // -----------------------------
         app('App\Http\Controllers\PersonaLevelController')->checkAndLevelUp($user->id, $request->persona_id);
+        app('App\Http\Controllers\AchievementController')->checkAchievements($user, 'persona_lvl');
 
         // -----------------------------
         // STREAK CALCULATION LOGIC
@@ -82,9 +88,12 @@ class PersonaSelectionController extends Controller
                 break;
             }
         }
-        
+
         $user->streak_days = $streak;
         $user->save();
+
+        // Immediately check streak achievements
+        app('App\Http\Controllers\AchievementController')->checkAchievements($user, 'streak');
 
         // -----------------------------
         // BONUS STREAK XP LOGIC
@@ -92,6 +101,9 @@ class PersonaSelectionController extends Controller
         $baseXp = 10;
         $bonusXp = $baseXp + ($streak - 1) * 2; // +2 XP per consecutive day
         $user->increment('xp', $bonusXp);
+
+        // Immediately check XP achievements
+        app('App\Http\Controllers\AchievementController')->checkAchievements($user, 'xp');
 
         // -----------------------------
         // Save PersonaSelection record
@@ -104,6 +116,9 @@ class PersonaSelectionController extends Controller
             'bondpoints_earned' => $dailyBondPoints,
         ]);
 
+        // -----------------------------
+        // Return response
+        // -----------------------------
         return response()->json([
             'success' => true,
             'message' => 'Persona selected successfully!',
@@ -111,5 +126,4 @@ class PersonaSelectionController extends Controller
             'today_persona' => $user->selectedPersona(),
         ]);
     }
-
 }

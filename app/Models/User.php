@@ -98,7 +98,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Achievement::class, 'user_achievements')
                     ->withTimestamps()
-                    ->withPivot('unlocked_at');
+                    ->withPivot('completed_at');
     }
 
     public function isAdmin(): bool

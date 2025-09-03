@@ -69,23 +69,37 @@
 
 
     {{-- Achievements --}}
-    <div class="bg-white shadow sm:rounded-lg p-6">
+    <div class="bg-white shadow rounded-lg p-6">
         <h2 class="text-xl font-bold mb-4">Achievements</h2>
-        @if($user->achievements->count() > 0)
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                @foreach($user->achievements as $ach)
-                    <div class="border p-2 rounded text-center">
-                        @if($ach->icon)
-                            <img src="{{ $ach->icon }}" alt="{{ $ach->name }}" class="mx-auto h-12 w-12">
-                        @endif
-                        <p>{{ $ach->name }}</p>
-                    </div>
-                @endforeach
-            </div>
+
+        @if($user->achievements->isNotEmpty())
+            <table class="w-full table-auto border-collapse border">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="border px-4 py-2 text-left">Title</th>
+                        <th class="border px-4 py-2 text-left">Description</th>
+                        <th class="border px-4 py-2 text-left">Unlocked On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($user->achievements as $ach)
+                        <tr>
+                            <td class="border px-4 py-2">{{ $ach->name }}</td>
+                            <td class="border px-4 py-2">{{ $ach->description }}</td>
+                            <td class="border px-4 py-2">
+                                {{ $ach->pivot->completed_at ? \Carbon\Carbon::parse($ach->pivot->completed_at)->format('M d, Y') : '-' }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         @else
-            <p>No achievements unlocked yet.</p>
+            <p class="text-gray-600">No achievements unlocked yet.</p>
         @endif
     </div>
+
+
+
 
     
 

@@ -86,6 +86,9 @@ class UserQuestController extends Controller
                 app('App\Http\Controllers\PersonaLevelController')->checkAndLevelUp($user->id, $selectedPersona->id);
             }
 
+            $achievementController = app('App\Http\Controllers\AchievementController');
+            $achievementController->checkAchievements($user, 'persona_lvl');
+
         }
 
         return back()->with('success', 'Quest marked as completed! Bond points awarded.');

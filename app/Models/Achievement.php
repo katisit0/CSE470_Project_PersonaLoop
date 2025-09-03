@@ -10,6 +10,7 @@ class Achievement extends Model
         'name',
         'description',
         'icon',
+        'type',
         'xp_reward',
     ];
 
@@ -17,7 +18,7 @@ class Achievement extends Model
     public function users()
     {
         return $this->belongsToMany(User::class, 'user_achievements')
-                    ->withPivot('unlocked_at')
+                    ->withPivot('completed_at')
                     ->withTimestamps();
     }
 }

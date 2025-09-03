@@ -48,6 +48,10 @@ class JournalController extends Controller
         // Award XP to user
         $user->increment('xp', $xp);
 
+        $achievementController = app('App\Http\Controllers\AchievementController');
+        $achievementController->checkAchievements($user, 'xp');
+        $achievementController->checkAchievements($user, 'journal');
+
         return redirect()->route('journal.create')->with('success', 'Journal submitted and XP awarded!');
     }
 }

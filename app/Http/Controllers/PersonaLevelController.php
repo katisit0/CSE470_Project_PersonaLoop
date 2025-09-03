@@ -58,6 +58,10 @@ class PersonaLevelController extends Controller
 
             // Trigger a notification for this user/persona
             $this->notifyUserLevelUp($userPersona->user_id, $userPersona->persona_id, $newLevel);
+
+            $user = $userPersona->user; // get the User model
+            $achievementController = app('App\Http\Controllers\AchievementController');
+            $achievementController->checkAchievements($user, 'persona_lvl');
         }
     }
 
@@ -70,10 +74,6 @@ class PersonaLevelController extends Controller
      */
     protected function notifyUserLevelUp($userId, $personaId, $newLevel)
     {
-        // Placeholder: implement your notification logic here
-        // Example: use Laravel notifications or in-app alert
-        // $user = User::find($userId);
-        // $persona = Persona::find($personaId);
-        // $user->notify(new PersonaLevelUpNotification($persona, $newLevel));
+        // Placeholder
     }
 }
