@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto p-6">
+<div class="container mx-auto p-6 text-white">
     <h1 class="text-2xl font-bold mb-4">Add Achievement</h1>
 
     <form action="{{ route('admin.achievements.store') }}" method="POST">

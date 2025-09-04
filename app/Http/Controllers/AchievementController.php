@@ -63,9 +63,8 @@ class AchievementController extends Controller
             ->get();
 
         foreach ($achievements as $achievement) {
-            // Example: unlock achievement for completing "Drinking Water" quest
             $completedDrinkingWaterQuest = $user->quests()
-                ->where('name', 'Drink a Glass of Water') // Name of the quest in your quest table
+                ->where('name', 'Drink a Glass of Water')
                 ->wherePivotNotNull('completed_at')
                 ->exists();
 
@@ -85,8 +84,6 @@ class AchievementController extends Controller
             ->get();
 
         foreach ($achievements as $achievement) {
-            // Example: target streak is stored in xp_reward for streak-type achievements
-            // e.g., 3 days, 7 days, 14 days
             if ($user->streak_days >= $achievement->xp_reward) {
                 $this->unlockAchievement($user, $achievement);
             }
@@ -103,7 +100,6 @@ class AchievementController extends Controller
             ->get();
 
         foreach ($achievements as $achievement) {
-            // Example: unlock after completing 5 journals
             $completedJournals = $user->journals()->count();
 
             if ($completedJournals >= $achievement->xp_reward) {
@@ -122,8 +118,6 @@ class AchievementController extends Controller
             ->get();
 
         foreach ($achievements as $achievement) {
-            // Example: target persona level stored in xp_reward
-            // e.g., level 10, level 15 etc.
             $meetsLevel = $user->personas()
                 ->wherePivot('level', '>=', $achievement->xp_reward)
                 ->exists();

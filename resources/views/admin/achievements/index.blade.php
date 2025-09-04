@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-4">Achievements</h1>
+    <h1 class="text-2xl font-bold mb-4 text-white">Achievements</h1>
 
     <a href="{{ route('admin.achievements.create') }}" class="bg-blue-500 text-white px-4 py-2 rounded mb-4 inline-block">Add New Achievement</a>
 

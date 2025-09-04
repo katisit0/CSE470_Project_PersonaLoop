@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="flex flex-col min-h-screen">
+<div class="flex flex-col min-h-screen z ">
     <div class="container mx-auto px-4 py-8 flex-grow">
-        <h1 class="text-3xl font-bold text-gray-800 mb-8">Admin Dashboard</h1>
+        <h1 class="text-3xl font-bold text-gray-800 mb-8 text-white">Admin Dashboard</h1>
         
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             <a href="{{ route('admin.achievements.index') }}" 

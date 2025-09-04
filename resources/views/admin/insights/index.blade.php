@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container mx-auto p-6">
-    <h2 class="text-2xl font-bold mb-4">Insights</h2>
+    <h2 class="text-2xl font-bold mb-4 text-white">Insights</h2>
     <a href="{{ route('admin.insights.create') }}" class="bg-blue-500 text-white px-4 py-2 rounded mb-4 inline-block">Add New Insight</a>
 
     @if(session('success'))

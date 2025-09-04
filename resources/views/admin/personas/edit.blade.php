@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
+<div class="container mx-auto px-4 py-8 text-white">
     <h1 class="text-2xl font-bold mb-6">Edit Persona</h1>
 
     <form action="{{ route('admin.personas.update', $persona) }}" method="POST" enctype="multipart/form-data" class="space-y-4">

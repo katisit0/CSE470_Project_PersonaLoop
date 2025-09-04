@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto p-6 max-w-xl">
+<div class="container mx-auto p-6 max-w-xl text-white">
     <h1 class="text-2xl font-bold mb-4">Add New Quest</h1>
 
     <form action="{{ route('admin.quests.store') }}" method="POST" class="space-y-4">
@@ -18,7 +18,7 @@
 
         <div>
             <label class="block mb-1">Persona</label>
-            <select name="persona_id" class="w-full border px-3 py-2 rounded">
+            <select name="persona_id" class="w-full border px-3 py-2 rounded text-black">
                 @foreach($personas as $persona)
                     <option value="{{ $persona->id }}" {{ old('persona_id') == $persona->id ? 'selected' : '' }}>
                         {{ $persona->name }}

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\UserPersona;
 use App\Models\Persona;
-use App\Models\User; // for notifications, if needed
+use App\Models\User;
 
 class PersonaLevelController extends Controller
 {
@@ -56,24 +56,10 @@ class PersonaLevelController extends Controller
             $userPersona->level = $newLevel;
             $userPersona->save();
 
-            // Trigger a notification for this user/persona
-            $this->notifyUserLevelUp($userPersona->user_id, $userPersona->persona_id, $newLevel);
-
             $user = $userPersona->user; // get the User model
             $achievementController = app('App\Http\Controllers\AchievementController');
             $achievementController->checkAchievements($user, 'persona_lvl');
         }
     }
 
-    /**
-     * Notify user of persona level-up
-     *
-     * @param int $userId
-     * @param int $personaId
-     * @param int $newLevel
-     */
-    protected function notifyUserLevelUp($userId, $personaId, $newLevel)
-    {
-        // Placeholder
-    }
 }

@@ -3,7 +3,7 @@
 @section('content')
 <div class="container mx-auto p-6">
     <div class="flex justify-between items-center mb-4">
-        <h1 class="text-2xl font-bold">Quests</h1>
+        <h1 class="text-2xl font-bold text-white">Quests</h1>
         <a href="{{ route('admin.quests.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded">Add Quest</a>
     </div>
 

@@ -43,7 +43,6 @@ class DashboardController extends Controller
                                ->count();
 
         if ($existingQuests < 2 && $persona) {
-            // Static method call since UserQuestController::assignDailyQuests is static
             UserQuestController::assignDailyQuests($user);
         }
 
