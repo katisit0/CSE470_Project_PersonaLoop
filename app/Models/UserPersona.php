@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class UserPersona extends Model
 {
     protected $table = 'user_persona';
-    
+
     protected $fillable = [
         'user_id',
         'persona_id',
@@ -16,6 +16,7 @@ class UserPersona extends Model
         'date',
         'is_unlocked',
         'last_selected_at',
+        'bond_points',
     ];
 
     public function user()
@@ -28,4 +29,3 @@ class UserPersona extends Model
         return $this->belongsTo(Persona::class);
     }
 }
-    

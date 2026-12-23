@@ -2,56 +2,49 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Journal;
-use Illuminate\Support\Facades\Auth;
+use App\Services\AchievementService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class JournalController extends Controller
 {
-    public function create()
+    public function create(Request $request): View
     {
-        $user = Auth::user();
+        $journals = $request->user()->journals()->latest()->get();
 
-        // Fetch all journals by this user, ordered descending by date
-        $pastJournals = Journal::where('user_id', $user->id)
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return view('journal.create', compact('pastJournals'));
+        return view('journal.create', [
+            'pastJournals' => $journals,
+            'wroteToday' => $journals->contains(fn (Journal $journal) => $journal->created_at->isToday()),
+        ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, AchievementService $achievements): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'content' => 'required|string|max:10000',
         ]);
 
-        $user = Auth::user();
+        $user = $request->user();
 
-        // Check if user already submitted today
-        $alreadySubmitted = Journal::where('user_id', $user->id)
-            ->whereDate('created_at', today())
-            ->exists();
-
-        if ($alreadySubmitted) {
-            return redirect()->back()->with('error', 'You have already submitted a journal today.');
+        if ($user->journals()->whereDate('created_at', today())->exists()) {
+            return back()->with('error', 'You have already written a journal today.');
         }
 
-        // Save journal and award XP
-        $xp = 15; 
-        Journal::create([
-            'user_id' => $user->id,
-            'content' => $request->content,
-            'xp_awarded' => $xp,
-        ]);
+        DB::transaction(function () use ($user, $validated, $achievements) {
+            $user->journals()->create([
+                'content' => $validated['content'],
+                'xp_awarded' => Journal::XP_REWARD,
+            ]);
+            $user->increment('xp', Journal::XP_REWARD);
 
-        // Award XP to user
-        $user->increment('xp', $xp);
+            $achievements->check($user, 'xp');
+            $achievements->check($user, 'journal');
+        });
 
-        $achievementController = app('App\Http\Controllers\AchievementController');
-        $achievementController->checkAchievements($user, 'xp');
-        $achievementController->checkAchievements($user, 'journal');
-
-        return redirect()->route('journal.create')->with('success', 'Journal submitted and XP awarded!');
+        return redirect()->route('journal.create')
+            ->with('success', 'Journal saved. You earned '.Journal::XP_REWARD.' XP!');
     }
 }

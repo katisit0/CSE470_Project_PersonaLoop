@@ -12,6 +12,7 @@ class InsightController extends Controller
     public function index()
     {
         $insights = Insight::latest()->paginate(10);
+
         return view('admin.insights.index', compact('insights'));
     }
 

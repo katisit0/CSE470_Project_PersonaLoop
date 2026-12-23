@@ -23,7 +23,6 @@ class Quest extends Model
     public function users()
     {
         return $this->belongsToMany(User::class, 'user_quest')
-                    ->withPivot('completed_at')
-                    ->withTimestamps();
+            ->withPivot('assigned_date', 'completed_at');
     }
 }

@@ -1,60 +1,40 @@
 @extends('layouts.app')
 
+@section('title', 'Journal')
+
 @section('content')
-<div class="max-w-3xl mx-auto mt-10 text-white px-4">
-    <h1 class="text-2xl font-bold mb-6 text-[#f5f7fa]">Write Your Journal for Today</h1>
+<div class="mx-auto max-w-3xl space-y-6">
+    <section class="panel p-6">
+        <h1 class="text-2xl font-bold">Today's journal</h1>
 
-    @if(session('success'))
-        <div class="mb-4 p-4 bg-green-700 rounded shadow">
-            {{ session('success') }}
+        @if ($wroteToday)
+            <p class="mt-2 text-gray-300">You have written today. Come back tomorrow!</p>
+        @else
+            <form method="POST" action="{{ route('journal.store') }}" class="mt-4">
+                @csrf
+                <label for="content" class="sr-only">Journal entry</label>
+                <textarea id="content" name="content" rows="8" maxlength="10000" required
+                    placeholder="Write about your day, your thoughts, or anything you like...">{{ old('content') }}</textarea>
+                <x-input-error :messages="$errors->get('content')" class="mt-2" />
+
+                <button type="submit" class="btn mt-4">Save and earn {{ App\Models\Journal::XP_REWARD }} XP</button>
+            </form>
+        @endif
+    </section>
+
+    <section class="panel p-6">
+        <h2 class="text-xl font-semibold">Past entries</h2>
+
+        <div class="mt-4 space-y-4">
+            @forelse ($pastJournals as $journal)
+                <article class="rounded-lg bg-night p-4">
+                    <time datetime="{{ $journal->created_at->toDateString() }}" class="text-sm text-gray-400">{{ $journal->created_at->format('F j, Y') }}</time>
+                    <p class="mt-1 whitespace-pre-wrap break-words">{{ $journal->content }}</p>
+                </article>
+            @empty
+                <p class="text-gray-300">Nothing here yet. Write your first entry above.</p>
+            @endforelse
         </div>
-    @endif
-
-    @if(session('error'))
-        <div class="mb-4 p-4 bg-red-700 rounded shadow">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    <form method="POST" action="{{ route('journal.store') }}">
-        @csrf
-
-        <x-journal.textarea
-            id="journal"
-            name="content"
-            rows="10"
-            placeholder="Write about your day, your thoughts, or anything you like..."
-            class="bg-[#222] text-white border border-gray-600 rounded-lg resize-none"
-            required
-        >{{ old('content') }}</x-journal.textarea>
-
-        @error('content')
-            <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
-        @enderror
-
-        
-    </form>
-
-    {{-- Past journals list --}}
-    <hr class="my-10 border-gray-600" />
-
-    <h2 class="text-2xl font-semibold mb-6">Your Past Journals</h2>
-
-    @if($pastJournals->isEmpty())
-        <p class="text-gray-400">You have no past journals.</p>
-    @else
-        <div class="space-y-8">
-            @foreach ($pastJournals as $journal)
-                <div class="bg-[#002a46] p-6 rounded-lg shadow">
-                    <div class="text-sm text-gray-400 mb-2">
-                        {{ $journal->created_at->format('F j, Y') }}
-                    </div>
-                    <div class="whitespace-pre-wrap text-white">
-                        {{ $journal->content }}
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    @endif
+    </section>
 </div>
 @endsection

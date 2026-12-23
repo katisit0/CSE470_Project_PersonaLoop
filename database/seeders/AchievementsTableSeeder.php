@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Achievement;
+use Illuminate\Database\Seeder;
 
 class AchievementsTableSeeder extends Seeder
 {
@@ -36,7 +36,7 @@ class AchievementsTableSeeder extends Seeder
             // Quest Achievements
             [
                 'name' => 'Hydration Hero',
-                'description' => 'Complete the "Drinking Water" quest',
+                'description' => 'Complete the "Drink a Glass of Water" quest',
                 'type' => 'quest',
                 'xp_reward' => null,
                 'icon' => 'mdi-water',
@@ -93,7 +93,7 @@ class AchievementsTableSeeder extends Seeder
 
         foreach ($achievements as $achievement) {
             Achievement::updateOrCreate(
-                ['name' => $achievement['name']], 
+                ['name' => $achievement['name']],
                 $achievement
             );
         }

@@ -2,56 +2,36 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
-use App\Models\Persona;
 use App\Models\Insight;
-use App\Http\Controllers\UserQuestController;
+use App\Services\DailyQuestService;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request, DailyQuestService $quests): View
     {
-        $user = Auth::user();
-        $today = now()->toDateString();
+        $user = $request->user();
 
-        // --- Get today's selected persona ---
-        $persona = $user->selectedPersona();
+        return view('dashboard', [
+            'user' => $user,
+            'persona' => $user->selectedPersona(),
+            'insight' => $this->insightOfTheDay($request),
+            'dailyQuests' => $quests->forToday($user),
+            'wroteJournalToday' => $user->journals()->whereDate('created_at', today())->exists(),
+        ]);
+    }
 
-        // --- Get user's XP ---
-        $userXp = $user->xp ?? 0;
+    /**
+     * A random insight that stays the same for the rest of the day.
+     */
+    private function insightOfTheDay(Request $request): ?Insight
+    {
+        $key = 'daily_insight_id_'.today()->toDateString();
+        $insight = Insight::find($request->session()->get($key)) ?? Insight::inRandomOrder()->first();
 
-        // --- Insight of the Day ---
-        if (session()->has('daily_insight_id_'.$today)) {
-            $insightId = session()->get('daily_insight_id_'.$today);
-            $insight = Insight::find($insightId);
+        $request->session()->put($key, $insight?->id);
 
-            if (!$insight) {
-                $insight = Insight::inRandomOrder()->first();
-                if ($insight) session()->put('daily_insight_id_'.$today, $insight->id);
-            }
-        } else {
-            $insight = Insight::inRandomOrder()->first();
-            if ($insight) session()->put('daily_insight_id_'.$today, $insight->id);
-        }
-
-        // --- Assign daily quests if user has none today ---
-        $existingQuests = $user->quests()
-                               ->wherePivot('completed_at', null)
-                               ->orWherePivot('completed_at', $today)
-                               ->count();
-
-        if ($existingQuests < 2 && $persona) {
-            UserQuestController::assignDailyQuests($user);
-        }
-
-        // --- Fetch daily quests for display ---
-        $dailyQuests = $user->quests()
-                            ->wherePivot('completed_at', null)
-                            ->orWherePivot('completed_at', $today)
-                            ->get();
-
-        return view('dashboard', compact('persona', 'userXp', 'insight', 'dailyQuests'));
+        return $insight;
     }
 }

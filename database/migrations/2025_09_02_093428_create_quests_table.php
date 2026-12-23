@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('description')->nullable();
             $table->integer('xp_reward')->default(0);
-            $table->boolean('is_daily')->default(true); //some quests might be one-time or daily
+            $table->boolean('is_daily')->default(true); // some quests might be one-time or daily
         });
     }
 

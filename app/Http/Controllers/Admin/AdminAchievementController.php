@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
+use Illuminate\Http\Request;
 
 class AdminAchievementController extends Controller
 {
@@ -12,6 +12,7 @@ class AdminAchievementController extends Controller
     public function index()
     {
         $achievements = Achievement::all();
+
         return view('admin.achievements.index', compact('achievements'));
     }
 
@@ -24,15 +25,15 @@ class AdminAchievementController extends Controller
     // Store a new achievement
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'type' => 'required|in:xp,quest,streak,journal,persona_lvl',
             'xp_reward' => 'nullable|integer|min:0',
-            'icon' => 'nullable|string|max:255'
+            'icon' => 'nullable|string|max:255',
         ]);
 
-        Achievement::create($request->all());
+        Achievement::create($validated);
 
         return redirect()->route('admin.achievements.index')
             ->with('success', 'Achievement created successfully.');
@@ -47,15 +48,15 @@ class AdminAchievementController extends Controller
     // Update an achievement
     public function update(Request $request, Achievement $achievement)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'type' => 'required|in:xp,quest,streak,journal,persona_lvl',
             'xp_reward' => 'nullable|integer|min:0',
-            'icon' => 'nullable|string|max:255'
+            'icon' => 'nullable|string|max:255',
         ]);
 
-        $achievement->update($request->all());
+        $achievement->update($validated);
 
         return redirect()->route('admin.achievements.index')
             ->with('success', 'Achievement updated successfully.');

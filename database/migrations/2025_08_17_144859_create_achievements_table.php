@@ -16,7 +16,8 @@ return new class extends Migration
             $table->string('name');
             $table->text('description')->nullable();
             $table->string('icon')->nullable(); // path or icon name
-            $table->unsignedInteger('xp_reward')->default(10); // default XP reward for the achievement
+            $table->string('type'); // xp, quest, streak, journal or persona_lvl
+            $table->unsignedInteger('xp_reward')->nullable(); // the target to reach, e.g. 50 XP or a 3-day streak
             $table->timestamps();
         });
     }

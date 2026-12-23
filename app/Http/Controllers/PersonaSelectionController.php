@@ -3,127 +3,37 @@
 namespace App\Http\Controllers;
 
 use App\Models\Persona;
-use App\Models\UserPersona;
-use App\Models\PersonaSelection;
+use App\Services\DailyPersonaService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
+use Illuminate\View\View;
 
 class PersonaSelectionController extends Controller
 {
-    /**
-     * Show all personas for selection.
-     */
-    public function index()
+    public function index(Request $request): View
     {
-        $personas = Persona::all();
-        return view('persona.select', compact('personas'));
+        return view('persona.select', [
+            'personas' => Persona::all(),
+            'selected' => $request->user()->selectedPersona(),
+        ]);
     }
 
-    /**
-     * Store the selected persona for today.
-     */
-    public function store(Request $request)
+    public function store(Request $request, DailyPersonaService $dailyPersona): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'persona_id' => 'required|exists:personas,id',
         ]);
 
-        $user = Auth::user();
-        $today = Carbon::today();
+        $user = $request->user();
 
-        // Check if user already selected a persona today
         if ($user->selectedPersona()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'You have already selected a persona today.',
-            ], 409);
+            return back()->with('error', 'You have already chosen a persona today.');
         }
 
-        // -----------------------------
-        // Update or create user_persona row
-        // -----------------------------
-        $userPersona = UserPersona::updateOrCreate(
-            [
-                'user_id' => $user->id,
-                'persona_id' => $request->persona_id
-            ],
-            [
-                'is_unlocked' => true,
-                'last_selected_at' => now(),
-                'date' => $today,
-            ]
-        );
+        $persona = Persona::findOrFail($validated['persona_id']);
+        $selection = $dailyPersona->select($user, $persona);
 
-        // Increment bond points
-        $dailyBondPoints = 10;
-        $userPersona->increment('bond_points', $dailyBondPoints);
-        app('App\Http\Controllers\AchievementController')->checkAchievements($user, 'bondpoints');
-
-        // -----------------------------
-        // Level up persona and check achievements
-        // -----------------------------
-        app('App\Http\Controllers\PersonaLevelController')->checkAndLevelUp($user->id, $request->persona_id);
-        app('App\Http\Controllers\AchievementController')->checkAchievements($user, 'persona_lvl');
-
-        // -----------------------------
-        // STREAK CALCULATION LOGIC
-        // -----------------------------
-        $selections = $user->personaSelections()
-                        ->orderBy('selected_at', 'desc')
-                        ->pluck('selected_at')
-                        ->toArray();
-
-        $streak = 1;
-        $lastDate = Carbon::parse($today)->startOfDay();
-
-        foreach ($selections as $date) {
-            $date = Carbon::parse($date)->startOfDay();
-            $expectedDate = $lastDate->copy()->subDay();
-
-            if ($date->equalTo($expectedDate)) {
-                $streak++;
-                $lastDate = $date;
-            } else {
-                break;
-            }
-        }
-
-        $user->streak_days = $streak;
-        $user->save();
-
-        // Immediately check streak achievements
-        app('App\Http\Controllers\AchievementController')->checkAchievements($user, 'streak');
-
-        // -----------------------------
-        // BONUS STREAK XP LOGIC
-        // -----------------------------
-        $baseXp = 10;
-        $bonusXp = $baseXp + ($streak - 1) * 2; // +2 XP per consecutive day
-        $user->increment('xp', $bonusXp);
-
-        // Immediately check XP achievements
-        app('App\Http\Controllers\AchievementController')->checkAchievements($user, 'xp');
-
-        // -----------------------------
-        // Save PersonaSelection record
-        // -----------------------------
-        PersonaSelection::create([
-            'user_id' => $user->id,
-            'persona_id' => $request->persona_id,
-            'selected_at' => $today,
-            'xp_earned' => $bonusXp,
-            'bondpoints_earned' => $dailyBondPoints,
-        ]);
-
-        // -----------------------------
-        // Return response
-        // -----------------------------
-        return response()->json([
-            'success' => true,
-            'message' => 'Persona selected successfully!',
-            'streak_days' => $user->streak_days,
-            'today_persona' => $user->selectedPersona(),
-        ]);
+        return redirect()->route('dashboard')
+            ->with('success', "You are {$persona->name} today. You earned {$selection->xp_earned} XP!");
     }
 }

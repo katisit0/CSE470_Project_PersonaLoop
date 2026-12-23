@@ -17,7 +17,7 @@ class AdminMiddleware
     {
         $user = $request->user();
 
-        if ($user && $user->role === 'admin') {
+        if ($user?->isAdmin()) {
             return $next($request);
         }
 

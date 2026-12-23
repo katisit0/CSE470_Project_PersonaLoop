@@ -1,42 +1,22 @@
 @extends('layouts.app')
 
+@section('title', 'Admin')
+
 @section('content')
-<div class="flex flex-col min-h-screen z ">
-    <div class="container mx-auto px-4 py-8 flex-grow">
-        <h1 class="text-3xl font-bold text-gray-800 mb-8 text-white">Admin Dashboard</h1>
-        
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <a href="{{ route('admin.achievements.index') }}" 
-               class="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300">
-                <h2 class="text-xl font-semibold text-blue-600 mb-2">Manage Achievements</h2>
-                <p class="text-gray-600">Create, edit, or remove user achievements.</p>
-            </a>
+<h1 class="mb-6 text-3xl font-bold">Admin</h1>
 
-            <a href="{{ route('admin.insights.index') }}" 
-               class="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300">
-                <h2 class="text-xl font-semibold text-green-600 mb-2">Manage Insights</h2>
-                <p class="text-gray-600">Add or edit daily insights for users.</p>
-            </a>
-
-            <a href="{{ route('admin.personas.index') }}" 
-               class="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300">
-                <h2 class="text-xl font-semibold text-purple-600 mb-2">Manage Personas</h2>
-                <p class="text-gray-600">Create and update personas available to users.</p>
-            </a>
-
-            <a href="{{ route('admin.quests.index') }}" 
-               class="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300">
-                <h2 class="text-xl font-semibold text-red-600 mb-2">Manage Quests</h2>
-                <p class="text-gray-600">Add, edit, and remove quests for users.</p>
-            </a>
-
-            <a href="{{ route('admin.users.index') }}" 
-               class="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition duration-300">
-                <h2 class="text-xl font-semibold text-yellow-600 mb-2">Manage Users</h2>
-                <p class="text-gray-600">Add, edit, and make admin from users.</p>
-            </a>
-
-        </div>
-    </div>
+<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    @foreach ([
+        'personas' => ['Personas', 'The moods users can choose from.'],
+        'quests' => ['Quests', 'The small daily tasks of each persona.'],
+        'insights' => ['Insights', 'The messages shown on the dashboard.'],
+        'achievements' => ['Achievements', 'The goals users can unlock.'],
+        'users' => ['Users', 'Add or remove accounts and appoint admins.'],
+    ] as $section => [$title, $description])
+        <a href="{{ route("admin.$section.index") }}" class="panel block p-6 transition hover:border-aqua">
+            <h2 class="text-xl font-semibold text-aqua">{{ $title }}</h2>
+            <p class="mt-1 text-gray-300">{{ $description }}</p>
+        </a>
+    @endforeach
 </div>
 @endsection

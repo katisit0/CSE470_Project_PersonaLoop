@@ -2,59 +2,27 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Persona;
+use Illuminate\Database\Seeder;
 
 class PersonaSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $personas = [
-            [
-                'name' => 'Happy',
-                'description' => 'A cheerful and optimistic persona.',
-                'image' => 'images/happy.png',
-                'unlock_condition' => 'default',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Sad',
-                'description' => 'A calm and reflective persona.',
-                'image' => 'images/sad.png',
-                'unlock_condition' => 'default',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Angry',
-                'description' => 'A fiery and intense persona.',
-                'image' => 'images/angry.png',
-                'unlock_condition' => 'default',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Relaxed',
-                'description' => 'A peaceful and easygoing persona.',
-                'image' => 'images/relaxed.png',
-                'unlock_condition' => 'default',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Energetic',
-                'description' => 'A lively and enthusiastic persona.',
-                'image' => 'images/energetic.png',
-                'unlock_condition' => 'default',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
+            'Happy' => 'A cheerful and optimistic persona.',
+            'Sad' => 'A calm and reflective persona.',
+            'Angry' => 'A fiery and intense persona.',
+            'Relaxed' => 'A peaceful and easygoing persona.',
+            'Energetic' => 'A lively and enthusiastic persona.',
         ];
 
-        Persona::insert($personas);
+        foreach ($personas as $name => $description) {
+            Persona::updateOrCreate(['name' => $name], [
+                'description' => $description,
+                'image' => 'images/'.strtolower($name).'.png',
+                'unlock_condition' => 'default',
+            ]);
+        }
     }
 }

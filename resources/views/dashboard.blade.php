@@ -1,77 +1,76 @@
 @extends('layouts.app')
 
+@section('title', 'Dashboard')
+
 @section('content')
-<div class="container mx-auto px-4 mt-16">
+<h1 class="sr-only">Dashboard</h1>
 
-    <!-- Today's Persona -->
-    <div class="flex justify-center space-x-6">
-        @if ($persona)
-            <x-persona-card 
-                :name="$persona->name ?? ''"
-                :description="$persona->description ?? ''"
-                :image="$persona->image ?? ''"
-                :showActions="false"
-            />
-        @else
-            <div class="text-center text-white bg-red-600 px-6 py-4 rounded shadow-lg">
-                <h2 class="text-2xl font-semibold">No Persona Selected today</h2>
-                <p class="mt-2">Please <a href="{{ route('persona.select') }}" class="underline font-medium">choose a persona</a> to begin your journey.</p>
-            </div>
-        @endif
+<dl class="grid grid-cols-2 gap-4 sm:gap-6">
+    <div class="panel p-4 text-center">
+        <dt class="text-sm text-gray-300">Streak</dt>
+        <dd class="text-2xl font-bold">{{ $user->currentStreak() }} {{ Str::plural('day', $user->currentStreak()) }}</dd>
     </div>
-
-    <!-- Journal Card -->
-    <div class="flex justify-center mt-10">
-        <div class="w-96">
-            <x-card 
-                title="Write your Journal now!"
-                description="View or write your past journal entries."
-                image="{{ asset('images/journal.png') }}"
-            >
-                <a href="{{ route('journal.create') }}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white bg-[#002a46] rounded-lg hover:bg-[#002a46] transition">
-                    Go to Journal
-                </a>
-            </x-card>
-        </div>
+    <div class="panel p-4 text-center">
+        <dt class="text-sm text-gray-300">Total XP</dt>
+        <dd class="text-2xl font-bold">{{ $user->xp }}</dd>
     </div>
+</dl>
 
-    <!-- Insight of the Day -->
-    @if($insight)
-        <div class="flex justify-center mt-10">
-            <div class="w-96">
-                <x-card 
-                    title="Insight of the Day"
-                    :description="$insight->message"
-                >
-                </x-card>
-            </div>
+<div class="mt-6 grid gap-6 md:grid-cols-3">
+    @if ($persona)
+        <x-persona-card :persona="$persona">
+            @php($bond = $user->userPersonas()->firstWhere('persona_id', $persona->id))
+            <p class="mt-4 rounded-full bg-night px-4 py-1 text-sm">Level {{ $bond->level }} · {{ $bond->bond_points }} bond points</p>
+        </x-persona-card>
+    @else
+        <div class="panel flex flex-col items-center justify-center p-6 text-center">
+            <h2 class="text-xl font-semibold">Who are you today?</h2>
+            <p class="mt-2 text-gray-300">Choose a persona to get today's quests and keep your streak going.</p>
+            <a href="{{ route('persona.select') }}" class="btn mt-4">Choose a persona</a>
         </div>
     @endif
 
-    <!-- Daily Quests -->
-    @if($dailyQuests && $dailyQuests->count() > 0)
-        <div class="flex flex-col items-center mt-10 space-y-4">
-            @foreach($dailyQuests as $quest)
-                <x-card :title="$quest->title" :description="$quest->description" class="w-96 break-words">
-                    @if(!$quest->pivot->completed_at)
-                        <form method="POST" action="{{ route('quests.complete', $quest->id) }}">
-                            @csrf
-                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                                Mark as Completed
-                            </button>
-                        </form>
+    <section class="panel p-6 md:col-span-2">
+        <h2 class="text-xl font-semibold">Today's quests</h2>
+
+        <ul class="mt-4 space-y-4">
+            @forelse ($dailyQuests as $quest)
+                <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-night p-4">
+                    <div class="min-w-0 flex-1 basis-56">
+                        <h3 class="font-semibold">{{ $quest->title }}</h3>
+                        <p class="text-sm text-gray-300">{{ $quest->description }}</p>
+                    </div>
+
+                    @if ($quest->pivot->completed_at)
+                        <span class="font-medium text-green-400">✔ Completed</span>
                     @else
-                        <span class="text-green-600 font-medium">✔ Completed</span>
+                        <form method="POST" action="{{ route('quests.complete', $quest) }}">
+                            @csrf
+                            <button type="submit" class="btn">Complete · +{{ $quest->bondpoints_reward }}</button>
+                        </form>
                     @endif
-                </x-card>
-            @endforeach
-        </div>
+                </li>
+            @empty
+                <li class="text-gray-300">{{ $persona ? 'This persona has no quests yet.' : 'Your quests appear here once you have chosen a persona.' }}</li>
+            @endforelse
+        </ul>
+    </section>
+
+    <section class="panel flex flex-col items-start p-6 {{ $insight ? '' : 'md:col-span-3' }}">
+        <h2 class="text-xl font-semibold">Journal</h2>
+        <p class="mb-4 mt-2 text-gray-300">
+            {{ $wroteJournalToday ? 'You have written today. Come back tomorrow!' : "Write about your day and earn ".App\Models\Journal::XP_REWARD.' XP.' }}
+        </p>
+        <a href="{{ route('journal.create') }}" class="mt-auto {{ $wroteJournalToday ? 'btn-quiet' : 'btn' }}">
+            {{ $wroteJournalToday ? 'Read your journal' : 'Write now' }}
+        </a>
+    </section>
+
+    @if ($insight)
+        <section class="panel p-6 md:col-span-2">
+            <h2 class="text-xl font-semibold">Insight of the day</h2>
+            <p class="mt-2 font-serif text-lg italic text-gray-200">{{ $insight->message }}</p>
+        </section>
     @endif
-
-
-
-
-
-
 </div>
 @endsection

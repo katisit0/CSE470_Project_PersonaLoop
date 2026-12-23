@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('user_personas', function (Blueprint $table) {
+        Schema::create('user_persona', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('persona_id')->constrained()->onDelete('cascade');
             $table->date('date');
+            $table->unsignedInteger('xp')->default(0);
             $table->boolean('is_unlocked')->default(true); // could be used later
             $table->timestamps();
         });
@@ -26,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('user_personas');
+        Schema::dropIfExists('user_persona');
     }
 };
